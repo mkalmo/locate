@@ -2,6 +2,9 @@
 /mnt/2tb/audio_books_swe
 /mnt/2tb/books_it
 /mnt/2tb/books_swe
+/mnt/2tb/books_eng
 /mnt/2tb/lectures
 /mnt/2tb/lectures_it
-/mnt/2tb/lectures_video
+/mnt/4tb/lectures_video
+/mnt/4tb/unsorted
+/mnt/4tb/video
