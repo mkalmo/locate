@@ -1,0 +1,52 @@
+Running from the project directory
+----------------------------------
+
+./indexer.py      (builds data/index.db from conf/locations.txt)
+./serve-dev.sh
+
+Serves the app on http://localhost:8081/ and runs .py files as CGI scripts.
+Needs only python3.
+
+
+Deploying to /var/www/html/locate
+---------------------------------
+
+sudo apt install fcgiwrap
+
+Add to the nginx server block (only api.py runs as a script; the index and
+the configuration are not served):
+
+location = /locate/api.py {
+    gzip off;
+    include fastcgi_params;
+    fastcgi_pass unix:/var/run/fcgiwrap.socket;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+}
+
+location ~ ^/locate/(data|conf)/|^/locate/.+\.py$ {
+    deny all;
+}
+
+Then run ./deploy.sh
+
+Create the data directory once (deploy.sh never copies data/). The indexer
+runs as your user and writes the index; the web server user (www-data)
+only reads it:
+
+sudo mkdir /var/www/html/locate/data
+sudo chown "$USER": /var/www/html/locate/data
+chmod 755 /var/www/html/locate/data
+
+The app is deployed only here: cron runs the indexer from this location too.
+Rebuild the index from cron (crontab -e), e.g. every night at 03:17:
+
+17 3 * * * flock -n /tmp/locate-indexer.lock /var/www/html/locate/indexer.py >> /var/www/html/locate/data/indexer.log 2>&1
+
+flock skips a run while the previous one is still going; the log is in
+data/, which nginx does not serve. Rebuild by hand (e.g. after the first
+deploy or a change to conf/locations.txt):
+
+/var/www/html/locate/indexer.py
+
+conf/locations.txt is managed in the repo: deploy.sh overwrites the
+deployed copy, so edit it in the project and run ./deploy.sh.

@@ -1,7 +1,8 @@
 # Locate: General Specification
 
 This spec describes what the existing app (`~/git/lucene`, Java 17 + Spring MVC + Lucene 4.5 + AngularJS 1.6) does,
-so it can be rebuilt on a different stack. It covers behaviour, not the current implementation.
+so it can be rebuilt on a different stack. It covers behaviour, not the current implementation. Where the rewrite
+deliberately changes behaviour, this spec describes the new behaviour. The implementation is in [stack.md](stack.md).
 
 ## 1. Purpose
 
@@ -20,6 +21,8 @@ The system has two parts:
 They share only the index, which sits at a location on disk that both of them know.
 
 ## 2. Configuration
+
+This section describes the old app. In the rewrite, `config.py` replaces `conf.properties` (see stack.md, section 3).
 
 The configuration lives in a directory (the *conf dir*) that holds:
 
@@ -80,7 +83,7 @@ Each indexed entry stores:
 
 | Field | Content | Searchable how |
 |---|---|---|
-| `name` | The base name of the entry. The characters `_ . ' , - +` are replaced with spaces, and the result is tokenized into words: case-insensitive, with standard tokenization and the default English stop words removed. | Full text, by word |
+| `name` | The base name of the entry. The characters `_ . ' , - +` are replaced with spaces, and the result is tokenized into words. In the old app, matching is case-insensitive and English stop words are removed; the rewrite also ignores case, additionally folds diacritics, and keeps stop words (see 4.1). | Full text, by word |
 | `type` | `D` for a directory, `F` for a file | Exact |
 | `path` | The absolute path, stored as is | Not searched; returned in results |
 
@@ -100,10 +103,12 @@ The input is a free-text string and an optional type filter.
 - If the string is blank, the result is empty and the index is not queried.
 - The string is split on whitespace into terms. **All** terms must match the `name` field (AND semantics).
 - Matching is by word, not by substring: `code` matches `Clean_Code.pdf`, but `cod` does not.
-- Each term is passed to the query parser as is, so the parser's syntax works inside a term. The parts that
-  matter for users are the prefix and wildcard forms (`cod*`, `c?de`) and fuzzy matching (`code~`).
-  A term that the parser rejects causes a server error. A rewrite should support at least prefix
-  wildcards (`term*`) and return a clean error message for bad input.
+- Prefix search is supported: `cod*` matches `code`, `codex`, etc. There is no fuzzy matching and no
+  `?` wildcard, which drops two features of the Lucene version.
+- Matching ignores case and diacritics: `horbok` matches `Hörbok`. There are no stop words, so `the`
+  is an ordinary word that must match.
+- No input causes a server error. Punctuation and quotes in the input are treated as plain text, and
+  anything that still cannot be searched gets a readable error message.
 - The type filter is one of these:
   - empty: files and directories (the default)
   - `D`: directories only
@@ -129,6 +134,8 @@ The flat list of matching paths is turned into a tree of path segments:
 ## 5. Web API
 
 ### `GET /api/search?query=<text>&type=<''|D|F>`
+
+In the new stack this is `GET api.py?cmd=search&query=…&type=…` (see stack.md, section 6).
 
 Both parameters are optional and default to empty. The response is a JSON array of nodes:
 
@@ -190,7 +197,7 @@ the search. The rewrite must encode the parameters.
 ## 8. Notes for the rewrite
 
 Keep this behaviour:
-- Name-only, word-based search with AND semantics and English-aware tokenization.
+- Name-only, word-based search with AND semantics.
 - Separator characters (`_ . ' , - +`) split words.
 - The type filter.
 - The 200-result cap.
