@@ -125,8 +125,11 @@ tree described there.
   - `renderItemTitle` renders folders that have an `href` as `<a href="doublecmd://…">` links.
   - The `env` key (or the tree's `key` prop) is changed on every search, so the tree is rebuilt and the
     expanded state starts over.
-  - `libs/react-complex-tree.css` (the library's "modern" theme) is loaded, and its CSS variables are
-    adjusted to fit Bootstrap's dark theme.
+  - `libs/react-complex-tree.css` (the library's "modern" theme, which imports the base
+    `libs/react-complex-tree-base.css`) is loaded, and its CSS variables are adjusted in `index.html` to
+    fit Bootstrap's dark theme.
+  - The interaction mode is `click-arrow-to-expand`, so clicking a directory link opens Double Commander
+    without collapsing the node.
 - **Form:** Bootstrap radio buttons for Both, Dir and File; an input group with the search box and the
   *Go!* button; Enter submits.
 
@@ -164,7 +167,7 @@ tree described there.
 | React, ReactDOM | 18 (UMD production builds) | copied from article-db |
 | Babel standalone | from article-db (Jan 2025) | copied from article-db |
 | SystemJS | from article-db | copied from article-db |
-| react-complex-tree | 2.6.4 | npm `lib/bundle.js`, `lib/style-modern.css`, MIT |
+| react-complex-tree | 2.6.4 | npm `lib/bundle.js`, `lib/style-modern.css` (its `@import` points at `lib/style.css`, copied as `react-complex-tree-base.css`), MIT |
 | Bootstrap | 5.3.3 | jsDelivr CDN |
 | Python | 3.14 (standard library only) | system |
 | SQLite | 3.46 with FTS5 | system Python's `sqlite3` |

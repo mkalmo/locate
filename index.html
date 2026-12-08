@@ -27,6 +27,28 @@
 
     <style>
         body { font-size: 0.875rem; }
+
+        /* react-complex-tree on Bootstrap's dark theme: no selection
+           highlighting, no border, Bootstrap colors. */
+        :root {
+            --rct-item-height: 24px;
+            --rct-color-arrow: var(--bs-body-color);
+            --rct-color-focustree-item-hover-bg: var(--bs-tertiary-bg);
+            --rct-color-focustree-item-hover-text: var(--bs-body-color);
+            --rct-color-focustree-item-active-bg: var(--bs-tertiary-bg);
+            --rct-color-focustree-item-active-text: var(--bs-body-color);
+            --rct-color-focustree-item-selected-bg: transparent;
+            --rct-color-focustree-item-selected-text: var(--bs-body-color);
+            --rct-color-focustree-item-focused-border: transparent;
+            --rct-color-nonfocustree-item-selected-bg: transparent;
+            --rct-color-nonfocustree-item-selected-text: var(--bs-body-color);
+            --rct-color-nonfocustree-item-focused-border: transparent;
+            --rct-focus-outline: transparent;
+        }
+        .rct-tree-item-title-container-selected .rct-tree-item-button::before { display: none; }
+        .rct-tree-item-button { color: var(--bs-body-color); }
+        .rct-tree-item-button a { color: var(--bs-link-color); text-decoration: none; }
+        .rct-tree-item-button a:hover { text-decoration: underline; }
     </style>
 
     <!-- Loads front/index.tsx. -->
